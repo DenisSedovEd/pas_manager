@@ -149,7 +149,9 @@ export function initTelegramClipboard() {
   document.addEventListener('focusin', (e) => {
     if (isEditable(e.target)) {
       lastFocused = e.target
-      unlockClipboard()
+      // На тач-устройствах нет Ctrl+V, а вызов readText() на первом focusin
+      // перехватывает жест под системное меню "Вставить" вместо фокуса поля.
+      if (!isTouchDevice()) unlockClipboard()
     }
   })
 
