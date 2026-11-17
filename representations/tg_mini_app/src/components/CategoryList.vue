@@ -421,6 +421,10 @@ onUnmounted(() => {
   color: var(--tg-theme-text-color);
 }
 
+.search-input:focus {
+  box-shadow: none;
+}
+
 .search-input::placeholder {
   color: var(--tg-theme-hint-color);
 }
