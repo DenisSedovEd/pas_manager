@@ -87,7 +87,11 @@ TG__TELEGRAM_TOKEN=your_bot_token_here
 
 # Приложение
 APP__DELETE_TIMEOUT_SECONDS=30
-APP__SESSION_TTL=3600
+APP__SESSION_TTL_WEB=28800
+APP__SESSION_TTL_MINIAPP=1800
+APP__SESSION_ABSOLUTE_TTL_WEB=28800
+APP__SESSION_ABSOLUTE_TTL_MINIAPP=28800
+APP__FORWARDED_ALLOW_IPS=172.18.0.0/16
 APP__TUNNEL_TOKEN=your_cloudflare_tunnel_token
 APP__ADMIN_ID=123456789
 
@@ -119,7 +123,11 @@ docker compose up -d
 | `TG__USER_ID` | Ваш Telegram user ID (только вы имеете доступ) |
 | `TG__TELEGRAM_TOKEN` | Токен бота от [@BotFather](https://t.me/BotFather) |
 | `APP__DELETE_TIMEOUT_SECONDS` | Через сколько секунд удаляются сообщения бота |
-| `APP__SESSION_TTL` | Время жизни сессии (секунды) |
+| `APP__SESSION_TTL_WEB` | Таймаут простоя веб-сессии, секунды (продлевается на каждом запросе) |
+| `APP__SESSION_TTL_MINIAPP` | Таймаут простоя сессии mini app и бота, секунды |
+| `APP__SESSION_ABSOLUTE_TTL_WEB` | Жёсткий предел жизни веб-сессии от входа, секунды; 0 — без предела |
+| `APP__SESSION_ABSOLUTE_TTL_MINIAPP` | То же для mini app |
+| `APP__FORWARDED_ALLOW_IPS` | Подсеть прокси, которому доверять `X-Forwarded-*`. Обязательно за cloudflared/nginx, иначе лимит попыток входа видит один IP на всех. Никогда не `*` |
 | `APP__TUNNEL_TOKEN` | Токен Cloudflare Tunnel для HTTPS без сервера |
 | `APP__ADMIN_ID` | Telegram ID администратора |
 | `CRYPTO__KEY_LENGTH` | Длина ключа шифрования (байт) |

@@ -16,9 +16,16 @@ HSTS по умолчанию выключен и уходит только на 
 которому ходят по http из локальной сети, этот заголовок закрыл бы доступ.
 """
 
+import logging
+
 from starlette.types import ASGIApp
 
 from backend.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+# Предупреждение о недоверенном прокси пишем один раз за жизнь процесса.
+_untrusted_proxy_warned = False
 
 API_PREFIX = "/pas-manager"
 TG_PREFIX = "/tg"
@@ -99,17 +106,59 @@ def security_headers_for(path: str, content_type: str, scheme: str) -> dict[str,
     return headers
 
 
-def cookie_secure_for(scheme: str) -> bool:
+def forwarded_proto_is_https(forwarded_proto: str | None) -> bool:
+    """Говорит ли X-Forwarded-Proto, что клиент пришёл по https.
+
+    Прокси дописывает заголовок слева, поэтому значимое значение — первое.
+    """
+    if not forwarded_proto:
+        return False
+    return forwarded_proto.split(",")[0].strip().lower() == "https"
+
+
+def cookie_secure_for(scheme: str, forwarded_proto: str | None = None) -> bool:
     """Нужен ли флаг Secure у cookie сессии для этого запроса.
 
     По умолчанию — по схеме: через туннель (https) cookie помечается Secure и
     больше не может утечь по http, а доступ из локальной сети по http
     продолжает работать как раньше. Настройкой можно задать жёстко.
+
+    X-Forwarded-Proto учитывается дополнительно и только в одну сторону — чтобы
+    ДОБАВИТЬ Secure. Заголовок не доверенный (при незаданном
+    ``forwarded_allow_ips`` uvicorn его игнорирует, и схема запроса выглядит
+    как http, хотя клиент пришёл по https), но подделка здесь может лишь
+    ужесточить флаг на cookie самого отправителя, а не снять его.
     """
     configured = settings.app.cookie_secure
     if configured is not None:
         return configured
-    return scheme == "https"
+    if scheme == "https":
+        return True
+    return forwarded_proto_is_https(forwarded_proto)
+
+
+def warn_once_about_untrusted_proxy(scheme: str, forwarded_proto: str | None) -> None:
+    """Ругается в лог, если приложение за прокси, которому не доверяют.
+
+    Признак — клиент пришёл по https (так говорит заголовок), а запрос для
+    uvicorn выглядит как http: значит ``forwarded_allow_ips`` не покрывает
+    прокси и X-Forwarded-* отбрасываются. Молча это оборачивается двумя
+    проблемами: лимит попыток входа считает всех клиентов одним IP прокси,
+    а cookie сессии определяла бы Secure по неверной схеме.
+    """
+    global _untrusted_proxy_warned
+    if _untrusted_proxy_warned or settings.app.forwarded_allow_ips:
+        return
+    if scheme == "https" or not forwarded_proto_is_https(forwarded_proto):
+        return
+
+    _untrusted_proxy_warned = True
+    logger.warning(
+        "Запрос пришёл с X-Forwarded-Proto: https, но uvicorn видит http — "
+        "APP__FORWARDED_ALLOW_IPS не задан, и заголовки прокси отбрасываются. "
+        "Лимит попыток входа считает все клиенты одним IP. Укажите подсеть "
+        "прокси (не \"*\"): см. .env.template."
+    )
 
 
 def add_security_headers(app: ASGIApp) -> None:
@@ -118,6 +167,9 @@ def add_security_headers(app: ASGIApp) -> None:
     @app.middleware("http")
     async def _security_headers(request, call_next):
         response = await call_next(request)
+        warn_once_about_untrusted_proxy(
+            request.url.scheme, request.headers.get("x-forwarded-proto")
+        )
         extra = security_headers_for(
             request.url.path,
             response.headers.get("content-type", ""),

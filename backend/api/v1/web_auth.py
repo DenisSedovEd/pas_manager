@@ -44,9 +44,13 @@ async def web_unlock(
         value=token,
         httponly=True,
         samesite="strict",
-        secure=cookie_secure_for(request.url.scheme),
+        secure=cookie_secure_for(
+            request.url.scheme, request.headers.get("x-forwarded-proto")
+        ),
         path="/",
-        max_age=app_settings.app.session_ttl_web,
+        # Не session_ttl_web: при заданном жёстком пределе cookie не должна
+        # переживать серверную сессию.
+        max_age=app_settings.app.web_cookie_max_age,
     )
     return SuccessResponse()
 
@@ -74,6 +78,8 @@ async def web_logout(
         path="/",
         httponly=True,
         samesite="strict",
-        secure=cookie_secure_for(request.url.scheme),
+        secure=cookie_secure_for(
+            request.url.scheme, request.headers.get("x-forwarded-proto")
+        ),
     )
     return SuccessResponse()

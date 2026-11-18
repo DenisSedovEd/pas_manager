@@ -6,6 +6,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+# Дефолты сессий, секунды. Веб — рабочая смена; mini app — короткий простой
+# при том же жёстком пределе от момента входа.
+DEFAULT_SESSION_TTL_WEB = 8 * 60 * 60
+DEFAULT_SESSION_TTL_MINIAPP = 30 * 60
+DEFAULT_SESSION_ABSOLUTE_TTL_MINIAPP = 8 * 60 * 60
+
 
 class Base(BaseSettings):
     model_config = SettingsConfigDict(
@@ -105,25 +111,53 @@ class AppSettings(Base):
         ),
     )
     session_absolute_ttl_web: int = Field(
-        default=0,
+        default=DEFAULT_SESSION_TTL_WEB,
         description=(
             "Жёсткий предел жизни веб-сессии от момента входа, секунды; "
-            "0 — без предела (TTL продлевается на каждом запросе)."
+            "0 — без предела (TTL продлевается на каждом запросе). Предел "
+            "нужен именно потому, что TTL скользящий: без него украденный "
+            "токен действителен, пока сессию продлевает сам владелец."
         ),
     )
     session_absolute_ttl_miniapp: int = Field(
-        default=0,
+        default=DEFAULT_SESSION_ABSOLUTE_TTL_MINIAPP,
         description="То же для сессии mini app; 0 — без предела.",
     )
 
     @model_validator(mode="after")
     def resolve_session_ttl(self):
-        fallback = self.session_ttl if self.session_ttl is not None else 3600
+        """Разводит устаревший общий TTL по двум клиентам.
+
+        Без явных значений веб и mini app получают разные дефолты: у веба
+        таймаут простоя совпадает с жёстким пределом, у mini app он короче,
+        потому что телефон остаётся разблокированным в кармане.
+        """
         if self.session_ttl_web is None:
-            self.session_ttl_web = fallback
+            self.session_ttl_web = (
+                self.session_ttl
+                if self.session_ttl is not None
+                else DEFAULT_SESSION_TTL_WEB
+            )
         if self.session_ttl_miniapp is None:
-            self.session_ttl_miniapp = fallback
+            self.session_ttl_miniapp = (
+                self.session_ttl
+                if self.session_ttl is not None
+                else DEFAULT_SESSION_TTL_MINIAPP
+            )
         return self
+
+    @property
+    def web_cookie_max_age(self) -> int:
+        """Срок жизни cookie сессии.
+
+        Cookie не должна переживать серверную сессию: при max_age больше
+        жёсткого предела браузер продолжает присылать токен, по которому
+        сессии уже нет, и вместо формы входа пользователь получает 401
+        посреди работы.
+        """
+        ttl = self.session_ttl_web or DEFAULT_SESSION_TTL_WEB
+        limit = self.session_absolute_ttl_web
+        return min(ttl, limit) if limit else ttl
 
 
 class TgSettings(Base):
