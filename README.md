@@ -2,10 +2,7 @@
 
 > Личный зашифрованный менеджер паролей с управлением через Telegram
 
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.135+-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?style=flat&logo=vuedotjs&logoColor=white)](https://vuejs.org)
-[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=flat&logo=docker&logoColor=white)](https://docker.com)
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)![FastAPI](https://img.shields.io/badge/FastAPI-0.135+-009688?style=flat&logo=fastapi&logoColor=white)![Vue.js](https://img.shields.io/badge/Vue.js-3-4FC08D?style=flat&logo=vuedotjs&logoColor=white)![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=flat&logo=docker&logoColor=white)
 
 ---
 
@@ -15,11 +12,11 @@
 
 Три способа использования:
 
-| Интерфейс | Описание |
-|---|---|
-| 🤖 **Telegram Bot** | Классический бот для быстрого доступа с телефона |
-| 📱 **Telegram Mini App** | Веб-приложение прямо внутри Telegram |
-| 🌐 **Web SPA** | Браузерный интерфейс с отдельной авторизацией |
+| Интерфейс                | Описание                                         |
+|--------------------------|--------------------------------------------------|
+| 🤖 **Telegram Bot**      | Классический бот для быстрого доступа с телефона |
+| 📱 **Telegram Mini App** | Веб-приложение прямо внутри Telegram             |
+| 🌐 **Web SPA**           | Браузерный интерфейс с отдельной авторизацией    |
 
 ---
 
@@ -55,6 +52,7 @@ pas_manage/
 ```
 
 **Стек:**
+
 - 🐍 Python 3.11+ · FastAPI · SQLAlchemy · Alembic · PostgreSQL (asyncpg)
 - 🎨 Vue 3 · Vite
 - 🐳 Docker · Cloudflare Tunnel
@@ -113,26 +111,26 @@ docker compose up -d
 
 ## ⚙️ Переменные окружения
 
-| Переменная | Описание |
-|---|---|
-| `DB__HOST` | Хост PostgreSQL |
-| `DB__PORT` | Порт PostgreSQL (по умолчанию 5432) |
-| `DB__NAME` | Имя базы |
-| `DB__USER` | Пользователь БД |
-| `DB__PASSWORD` | Пароль БД |
-| `TG__USER_ID` | Ваш Telegram user ID (только вы имеете доступ) |
-| `TG__TELEGRAM_TOKEN` | Токен бота от [@BotFather](https://t.me/BotFather) |
-| `APP__DELETE_TIMEOUT_SECONDS` | Через сколько секунд удаляются сообщения бота |
-| `APP__SESSION_TTL_WEB` | Таймаут простоя веб-сессии, секунды (продлевается на каждом запросе) |
-| `APP__SESSION_TTL_MINIAPP` | Таймаут простоя сессии mini app и бота, секунды |
-| `APP__SESSION_ABSOLUTE_TTL_WEB` | Жёсткий предел жизни веб-сессии от входа, секунды; 0 — без предела |
-| `APP__SESSION_ABSOLUTE_TTL_MINIAPP` | То же для mini app |
-| `APP__FORWARDED_ALLOW_IPS` | Подсеть прокси, которому доверять `X-Forwarded-*`. Обязательно за cloudflared/nginx, иначе лимит попыток входа видит один IP на всех. Никогда не `*` |
-| `APP__TUNNEL_TOKEN` | Токен Cloudflare Tunnel для HTTPS без сервера |
-| `APP__ADMIN_ID` | Telegram ID администратора |
-| `CRYPTO__KEY_LENGTH` | Длина ключа шифрования (байт) |
-| `CRYPTO__SALT_SIZE` | Размер соли (байт) |
-| `CRYPTO__ITERATIONS` | Количество итераций PBKDF2 |
+| Переменная                          | Описание                                                                                                                                             |
+|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `DB__HOST`                          | Хост PostgreSQL                                                                                                                                      |
+| `DB__PORT`                          | Порт PostgreSQL (по умолчанию 5432)                                                                                                                  |
+| `DB__NAME`                          | Имя базы                                                                                                                                             |
+| `DB__USER`                          | Пользователь БД                                                                                                                                      |
+| `DB__PASSWORD`                      | Пароль БД                                                                                                                                            |
+| `TG__USER_ID`                       | Ваш Telegram user ID (только вы имеете доступ)                                                                                                       |
+| `TG__TELEGRAM_TOKEN`                | Токен бота от [@BotFather](https://t.me/BotFather)                                                                                                   |
+| `APP__DELETE_TIMEOUT_SECONDS`       | Через сколько секунд удаляются сообщения бота                                                                                                        |
+| `APP__SESSION_TTL_WEB`              | Таймаут простоя веб-сессии, секунды (продлевается на каждом запросе)                                                                                 |
+| `APP__SESSION_TTL_MINIAPP`          | Таймаут простоя сессии mini app и бота, секунды                                                                                                      |
+| `APP__SESSION_ABSOLUTE_TTL_WEB`     | Жёсткий предел жизни веб-сессии от входа, секунды; 0 — без предела                                                                                   |
+| `APP__SESSION_ABSOLUTE_TTL_MINIAPP` | То же для mini app                                                                                                                                   |
+| `APP__FORWARDED_ALLOW_IPS`          | Подсеть прокси, которому доверять `X-Forwarded-*`. Обязательно за cloudflared/nginx, иначе лимит попыток входа видит один IP на всех. Никогда не `*` |
+| `APP__TUNNEL_TOKEN`                 | Токен Cloudflare Tunnel для HTTPS без сервера                                                                                                        |
+| `APP__ADMIN_ID`                     | Telegram ID администратора                                                                                                                           |
+| `CRYPTO__KEY_LENGTH`                | Длина ключа шифрования (байт)                                                                                                                        |
+| `CRYPTO__SALT_SIZE`                 | Размер соли (байт)                                                                                                                                   |
+| `CRYPTO__ITERATIONS`                | Количество итераций PBKDF2                                                                                                                           |
 
 ---
 
@@ -171,13 +169,13 @@ npm run dev
 
 Для настройки деплоя добавьте в GitHub Secrets:
 
-| Secret | Описание |
-|---|---|
-| `DOCKER_USERNAME` | Логин Docker Hub |
-| `DOCKER_PASSWORD` | Пароль Docker Hub |
-| `DEPLOY_HOST` | IP / hostname сервера |
-| `DEPLOY_USER` | SSH-пользователь |
-| `SSH_PRIVATE_KEY` | Приватный SSH-ключ |
+| Secret            | Описание              |
+|-------------------|-----------------------|
+| `DOCKER_USERNAME` | Логин Docker Hub      |
+| `DOCKER_PASSWORD` | Пароль Docker Hub     |
+| `DEPLOY_HOST`     | IP / hostname сервера |
+| `DEPLOY_USER`     | SSH-пользователь      |
+| `SSH_PRIVATE_KEY` | Приватный SSH-ключ    |
 
 ---
 

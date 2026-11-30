@@ -51,5 +51,32 @@ window.addEventListener('unhandledrejection', (event) => {
     showBootstrapError(event.reason || new Error('Unhandled promise rejection'))
 })
 
-app.mount('#app')
-isMounted = true
+async function canStart(tg) {
+    const locks = navigator.locks
+    if (!tg?.initData || !tg.close || !locks) return true
+
+    return new Promise((resolve) => {
+        locks.request('pas-manager:telegram-mini-app', { ifAvailable: true }, (lock) => {
+            resolve(!!lock)
+            if (lock) {
+                // Браузер освободит блокировку при выгрузке страницы.
+                return new Promise(() => {})
+            }
+        }).catch(() => resolve(true))
+    })
+}
+
+async function start() {
+    const tg = window.Telegram?.WebApp
+    if (!(await canStart(tg))) {
+        document.getElementById('app').textContent = 'Мини-приложение уже открыто в другом окне.'
+        tg.ready()
+        tg.close()
+        return
+    }
+
+    app.mount('#app')
+    isMounted = true
+}
+
+start().catch(showBootstrapError)
