@@ -1,16 +1,15 @@
 <script setup>
-import {ref, computed, onMounted, onUnmounted} from 'vue';
-import {useTelegram} from '../composables/useTelegram';
+import {ref, computed, onMounted} from 'vue';
 import { accountApi, customFieldApi, resolveAccountIcon } from '../api.js'
 import CategoryIcon from './CategoryIcon.vue';
 import { usePlatform } from '@pas/shared/platform/index.js'
 import { writeClipboard } from '@pas/shared/utils/clipboard.js'
 import uiConfig from '@pas/shared/config.json'
+import BottomActions from './BottomActions.vue';
 
 const props = defineProps(['account', 'resources', 'category']);
 const emit = defineEmits(['edit']);
 
-const { tg } = useTelegram();
 const platform = usePlatform()
 
 const fullAccount = ref(null);
@@ -36,7 +35,6 @@ const isLoading = ref(true);
 const showPassword = ref(false);
 const copyStatus = ref({});
 
-let isUnmounted = false;
 onMounted(async () => {
   try {
     fullAccount.value = await accountApi.getDetail(props.account.id);
@@ -46,17 +44,6 @@ onMounted(async () => {
   } finally {
     isLoading.value = false;
   }
-
-  if (isUnmounted || !fullAccount.value) return;
-  tg.MainButton.setText('Изменить данные');
-  tg.MainButton.onClick(onEditClick);
-  tg.MainButton.show();
-});
-
-onUnmounted(() => {
-  isUnmounted = true;
-  tg.MainButton.hide();
-  tg.MainButton.offClick(onEditClick);
 });
 
 const onEditClick = () => {
@@ -172,6 +159,12 @@ const copyToClipboard = async (text, field) => {
 
       </div>
     </template>
+
+    <BottomActions
+      v-if="!isLoading && fullAccount"
+      primary-label="Изменить данные"
+      @primary="onEditClick"
+    />
   </div>
 </template>
 

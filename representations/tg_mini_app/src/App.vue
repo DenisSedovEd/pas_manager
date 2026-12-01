@@ -288,51 +288,54 @@ onMounted(async () => {
     </div>
   </div>
 
-  <div v-else ref="screenScroller" class="app-container">
-    <div class="content-wrapper">
-      <CategoryList
-          v-if="currentScreen === 'menu'"
-          @select-category="(cat) => {
-            if (cat._searchAccount) {
-              pushScreen('accounts', { category: cat });
-              pushScreen('account_detail', { account: { id: cat._searchAccount.account_id }, category: cat });
-            } else {
-              pushScreen('accounts', { category: cat });
-            }
-          }"
-          @add-category="pushScreen('category_edit')"
-          @open-settings="pushScreen('settings')"
-      />
-      <AccountList
-          v-if="currentScreen === 'accounts'"
-          :categoryId="currentProps.category?.id"
-          :category="currentProps.category"
-          :resources="resources"
-          @select-account="(acc, cat) => pushScreen('account_detail', { account: acc, category: cat || currentProps.category })"
-          @add-account="pushScreen('account_edit', { currentCategory: currentProps.category })"
-          @edit-category="(p) => pushScreen('category_edit', { category: p })"
-      />
-      <AccountDetail v-if="currentScreen === 'account_detail'" :account="currentProps.account"
-                     :resources="resources"
-                     :category="currentProps.category"
-                     @edit="(fullAcc) => pushScreen('account_edit', { account: fullAcc, currentCategory: currentProps.category })"/>
-      <AccountEditor v-if="currentScreen === 'account_edit'" :account="currentProps.account" :resources="resources"
-                     :defaultResourceId="defaultResourceId" :suggestions="suggestions"
-                     :currentCategory="currentProps.currentCategory" @save="popScreen" @cancel="popScreen"
-                     @resource-created="resources.push($event)"/>
-      <CategoryEditor
-          v-if="currentScreen === 'category_edit'"
-          :category="currentProps.category"
-          :parentCategoryId="currentProps.parentCategoryId || null"
-          @save="popScreen"
-          @cancel="popScreen"
-      />
-      <Settings
-          v-if="currentScreen === 'settings'"
-          :resources="resources"
-          @resources-updated="onResourcesUpdated"
-      />
-    </div>
+  <div v-else class="app-layout">
+    <main ref="screenScroller" class="app-container">
+      <div class="content-wrapper">
+        <CategoryList
+            v-if="currentScreen === 'menu'"
+            @select-category="(cat) => {
+              if (cat._searchAccount) {
+                pushScreen('accounts', { category: cat });
+                pushScreen('account_detail', { account: { id: cat._searchAccount.account_id }, category: cat });
+              } else {
+                pushScreen('accounts', { category: cat });
+              }
+            }"
+            @add-category="pushScreen('category_edit')"
+            @open-settings="pushScreen('settings')"
+        />
+        <AccountList
+            v-if="currentScreen === 'accounts'"
+            :categoryId="currentProps.category?.id"
+            :category="currentProps.category"
+            :resources="resources"
+            @select-account="(acc, cat) => pushScreen('account_detail', { account: acc, category: cat || currentProps.category })"
+            @add-account="pushScreen('account_edit', { currentCategory: currentProps.category })"
+            @edit-category="(p) => pushScreen('category_edit', { category: p })"
+        />
+        <AccountDetail v-if="currentScreen === 'account_detail'" :account="currentProps.account"
+                       :resources="resources"
+                       :category="currentProps.category"
+                       @edit="(fullAcc) => pushScreen('account_edit', { account: fullAcc, currentCategory: currentProps.category })"/>
+        <AccountEditor v-if="currentScreen === 'account_edit'" :account="currentProps.account" :resources="resources"
+                       :defaultResourceId="defaultResourceId" :suggestions="suggestions"
+                       :currentCategory="currentProps.currentCategory" @save="popScreen" @cancel="popScreen"
+                       @resource-created="resources.push($event)"/>
+        <CategoryEditor
+            v-if="currentScreen === 'category_edit'"
+            :category="currentProps.category"
+            :parentCategoryId="currentProps.parentCategoryId || null"
+            @save="popScreen"
+            @cancel="popScreen"
+        />
+        <Settings
+            v-if="currentScreen === 'settings'"
+            :resources="resources"
+            @resources-updated="onResourcesUpdated"
+        />
+      </div>
+    </main>
+    <footer id="mini-app-actions"></footer>
   </div>
 </template>
 
@@ -382,12 +385,24 @@ input:focus, textarea:focus {
   box-shadow: 0 0 0 1px var(--tg-theme-button-color);
 }
 
-.app-container {
+.app-layout {
   height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-container {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
   scroll-padding: 12px 0;
   -webkit-overflow-scrolling: touch;
+}
+
+#mini-app-actions {
+  flex: none;
 }
 
 .content-wrapper {

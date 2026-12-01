@@ -1,7 +1,7 @@
 <script setup>
-import {ref, computed, watch, onMounted, onUnmounted} from 'vue';
-import {useTelegram} from '../composables/useTelegram';
+import {ref, computed, watch, onMounted} from 'vue';
 import { customIconApi, customIconFileUrl, ICON_MAX_BYTES, isCustomIcon, resourceApi } from '../api.js'
+import BottomActions from './BottomActions.vue';
 
 const iconMaxKb = ICON_MAX_BYTES / 1024
 import CategoryIcon from './CategoryIcon.vue';
@@ -13,7 +13,6 @@ const props = defineProps({
   resources: {type: Array, default: () => []},
 });
 const emit = defineEmits(['resources-updated']);
-const { tg } = useTelegram();
 const platform = usePlatform()
 
 const localResources = ref([]);
@@ -65,14 +64,11 @@ const openEdit = (resource) => {
   };
   showPicker.value = false;
   pickerTab.value = isCustomIcon(resource.icon) ? 'custom' : 'emoji';
-  tg.MainButton.setText('Сохранить');
-  tg.MainButton.show();
 };
 
 const cancelEdit = () => {
   editing.value = null;
   showPicker.value = false;
-  tg.MainButton.hide();
 };
 
 const onSelectEmoji = (emoji) => {
@@ -136,8 +132,6 @@ const handleSave = async () => {
     return;
   }
   isLoading.value = true;
-  tg.MainButton.showProgress(false);
-  tg.MainButton.disable();
   try {
     const updated = await resourceApi.update(formData.value.id, {
       resource_name: formData.value.resource_name.trim(),
@@ -156,8 +150,6 @@ const handleSave = async () => {
     platform.alert(err.message || 'Ошибка при сохранении');
   } finally {
     isLoading.value = false;
-    tg.MainButton.hideProgress();
-    tg.MainButton.enable();
   }
 };
 
@@ -190,18 +182,11 @@ const handleDelete = async () => {
 
 onMounted(async () => {
   syncLocal();
-  tg.MainButton.hide();
-  tg.MainButton.onClick(handleSave);
   try {
     await loadCustomIcons();
   } catch {
     // галерея подтянется при открытии вкладки
   }
-});
-
-onUnmounted(() => {
-  tg.MainButton.hide();
-  tg.MainButton.offClick(handleSave);
 });
 </script>
 
@@ -323,6 +308,13 @@ onUnmounted(() => {
         Удалить площадку
       </button>
     </div>
+
+    <BottomActions
+      v-if="editing"
+      primary-label="Сохранить"
+      :loading="isLoading"
+      @primary="handleSave"
+    />
   </div>
 </template>
 

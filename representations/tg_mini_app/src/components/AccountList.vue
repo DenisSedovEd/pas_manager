@@ -6,6 +6,7 @@ import { accountApi, categoryApi, resolveAccountIcon } from '../api.js'
 import CategoryIcon from './CategoryIcon.vue';
 import { usePlatform } from '@pas/shared/platform/index.js'
 import uiConfig from '@pas/shared/config.json'
+import BottomActions from './BottomActions.vue';
 
 const emit = defineEmits(['select-account', 'add-account', 'edit-category']);
 const { tg } = useTelegram();
@@ -109,20 +110,12 @@ const handleListChange = async (event, targetCategoryId) => {
 };
 
 const enterEditMode = () => {
-  tg.MainButton.offClick(onAddClick);
-  tg.MainButton.setText('Готово');
-  tg.MainButton.onClick(onDoneClick);
-  tg.MainButton.show();
   tg.SettingsButton.offClick(onSettingsClick);
   tg.SettingsButton.hide();
 };
 
 const exitEditMode = () => {
   swipeData.value = {};
-  tg.MainButton.offClick(onDoneClick);
-  tg.MainButton.setText('Добавить аккаунт');
-  tg.MainButton.onClick(onAddClick);
-  tg.MainButton.show();
   tg.SettingsButton.onClick(onSettingsClick);
   tg.SettingsButton.show();
 };
@@ -355,9 +348,6 @@ onMounted(async () => {
 
 onUnmounted(() => {
   isUnmounted = true;
-  tg.MainButton.hide();
-  tg.MainButton.offClick(onAddClick);
-  tg.MainButton.offClick(onDoneClick);
   tg.SettingsButton.hide();
   tg.SettingsButton.offClick(onSettingsClick);
 });
@@ -572,6 +562,12 @@ onUnmounted(() => {
           class="sub-status root-drop-hint"
       >Перетащи аккаунт сюда</div>
     </template>
+
+    <BottomActions
+      v-if="!isLoading"
+      :primary-label="isEditMode ? 'Готово' : 'Добавить аккаунт'"
+      @primary="isEditMode ? onDoneClick() : onAddClick()"
+    />
   </div>
 </template>
 

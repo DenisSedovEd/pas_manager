@@ -6,6 +6,7 @@ import { accountApi, categoryApi, iconDisplayLabel, resolveAccountIcon } from '.
 import CategoryIcon from './CategoryIcon.vue';
 import { usePlatform } from '@pas/shared/platform/index.js'
 import uiConfig from '@pas/shared/config.json'
+import BottomActions from './BottomActions.vue';
 
 const emit = defineEmits(['select-category', 'add-category', 'open-settings']);
 const { tg } = useTelegram();
@@ -57,20 +58,12 @@ const onDoneClick = () => { isEditMode.value = false; };
 const onSettingsClick = () => { isEditMode.value = true; };
 
 const enterEditMode = () => {
-  tg.MainButton.offClick(onAddClick);
-  tg.MainButton.setText('Готово');
-  tg.MainButton.onClick(onDoneClick);
-  tg.MainButton.show();
   tg.SettingsButton.offClick(onSettingsClick);
   tg.SettingsButton.hide();
 };
 
 const exitEditMode = () => {
   swipeData.value = {};
-  tg.MainButton.offClick(onDoneClick);
-  tg.MainButton.setText('Добавить категорию');
-  tg.MainButton.onClick(onAddClick);
-  tg.MainButton.show();
   tg.SettingsButton.onClick(onSettingsClick);
   tg.SettingsButton.show();
 };
@@ -82,7 +75,6 @@ watch(isEditMode, (val) => {
 
 watch(searchMode, (val) => {
   if (val) {
-    tg.MainButton.hide();
     tg.SettingsButton.hide();
   } else {
     exitEditMode();
@@ -239,9 +231,6 @@ onMounted(async () => {
 
 onUnmounted(() => {
   isUnmounted = true;
-  tg.MainButton.hide();
-  tg.MainButton.offClick(onAddClick);
-  tg.MainButton.offClick(onDoneClick);
   tg.SettingsButton.hide();
   tg.SettingsButton.offClick(onSettingsClick);
   clearTimeout(searchTimer);
@@ -378,6 +367,12 @@ onUnmounted(() => {
         </draggable>
       </template>
     </template>
+
+    <BottomActions
+      v-if="!isLoading && !searchMode"
+      :primary-label="isEditMode ? 'Готово' : 'Добавить категорию'"
+      @primary="isEditMode ? onDoneClick() : onAddClick()"
+    />
   </div>
 </template>
 

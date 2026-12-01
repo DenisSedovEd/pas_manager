@@ -1,16 +1,15 @@
 <script setup>
-import {ref, computed, watch, onMounted, onUnmounted} from 'vue';
-import {useTelegram} from '../composables/useTelegram';
+import {ref, computed, onMounted, onUnmounted} from 'vue';
 import { accountApi, categoryApi, iconDisplayLabel } from '../api.js'
 import ResourceEditor from './ResourceEditor.vue';
 import CustomFieldsEditor from './CustomFieldsEditor.vue';
 import { usePlatform } from '@pas/shared/platform/index.js'
 import { generatePassword } from '@pas/shared/utils/password.js'
 import ConfirmDialog from '@pas/shared/components/ConfirmDialog.vue'
+import BottomActions from './BottomActions.vue';
 
 const props = defineProps(['account', 'currentCategory', 'resources', 'defaultResourceId', 'suggestions']);
 const emit = defineEmits(['save', 'cancel', 'resource-created']);
-const { tg } = useTelegram();
 const platform = usePlatform()
 
 const isLoading = ref(false);
@@ -92,20 +91,6 @@ const categoryLabel = (category) => {
 };
 
 onMounted(async () => {
-  tg.MainButton.setText(isEditing.value ? 'Обновить данные' : 'Сохранить аккаунт');
-  tg.MainButton.onClick(handleSave);
-  tg.MainButton.show();
-
-  if (isEditing.value && tg.SecondaryButton) {
-    tg.SecondaryButton.setParams({
-      text: 'Удалить аккаунт',
-      color: '#ff3b30',
-      text_color: '#ffffff',
-      is_visible: true,
-      is_active: true,
-    });
-    tg.SecondaryButton.onClick(handleDelete);
-  }
   document.addEventListener('touchstart', handleOutsideTouch)
   document.addEventListener('mousedown', handleOutsideTouch)
 
@@ -118,24 +103,8 @@ onMounted(async () => {
 });
 
 const hasOpenDialog = computed(() => showResourceModal.value || showCategoryWarning.value);
-watch(hasOpenDialog, (open) => {
-  if (open) {
-    tg.MainButton.hide();
-    if (isEditing.value) tg.SecondaryButton?.hide();
-  } else {
-    tg.MainButton.show();
-    if (isEditing.value) tg.SecondaryButton?.show();
-  }
-});
 
 onUnmounted(() => {
-  tg.MainButton.hide();
-  tg.MainButton.offClick(handleSave);
-
-  if (tg.SecondaryButton) {
-    tg.SecondaryButton.hide();
-    tg.SecondaryButton.offClick(handleDelete);
-  }
   document.removeEventListener('touchstart', handleOutsideTouch)
   document.removeEventListener('mousedown', handleOutsideTouch)
 });
@@ -177,8 +146,6 @@ const handleSave = async () => {
 const executeSave = async () => {
   if (customFieldsRef.value && !customFieldsRef.value.validate()) return;
   isLoading.value = true;
-  tg.MainButton.showProgress(false);
-  tg.MainButton.disable();
   try {
     let saved;
     if (isEditing.value) {
@@ -195,8 +162,6 @@ const executeSave = async () => {
     if (e?.message !== 'validation') platform.alert('Ошибка при сохранении');
   } finally {
     isLoading.value = false;
-    tg.MainButton.hideProgress();
-    tg.MainButton.enable();
   }
 };
 
@@ -379,6 +344,15 @@ const handleGeneratePassword = () => {
       v-if="showResourceModal"
       @save="onResourceCreated"
       @cancel="showResourceModal = false"
+  />
+
+  <BottomActions
+    v-if="!hasOpenDialog"
+    :primary-label="isEditing ? 'Обновить данные' : 'Сохранить аккаунт'"
+    :secondary-label="isEditing ? 'Удалить аккаунт' : ''"
+    :loading="isLoading"
+    @primary="handleSave"
+    @secondary="handleDelete"
   />
 </template>
 

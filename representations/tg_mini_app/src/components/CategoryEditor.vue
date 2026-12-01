@@ -1,16 +1,15 @@
 <script setup>
-import {ref, onMounted, onUnmounted} from 'vue';
-import {useTelegram} from '../composables/useTelegram';
+import {ref, onMounted} from 'vue';
 import { categoryApi, iconDisplayLabel } from '../api.js'
 import CategoryIcon from './CategoryIcon.vue';
 import CustomFieldsEditor from './CustomFieldsEditor.vue';
 import EmojiPicker from 'vue3-emoji-picker';
 import 'vue3-emoji-picker/css';
 import { usePlatform } from '@pas/shared/platform/index.js'
+import BottomActions from './BottomActions.vue';
 
 const props = defineProps(['category', 'parentCategoryId']);
 const emit = defineEmits(['save', 'cancel']);
-const { tg } = useTelegram();
 const platform = usePlatform()
 
 const showPicker = ref(false);
@@ -40,8 +39,6 @@ const handleSave = async () => {
   }
   if (customFieldsRef.value && !customFieldsRef.value.validate()) return;
   isLoading.value = true;
-  tg.MainButton.showProgress(false);
-  tg.MainButton.disable();
   try {
     let saved;
     if (isEditing) {
@@ -59,16 +56,10 @@ const handleSave = async () => {
     if (e?.message !== 'validation') platform.alert("Ошибка при сохранении");
   } finally {
     isLoading.value = false;
-    tg.MainButton.hideProgress();
-    tg.MainButton.enable();
   }
 };
 
 onMounted(async () => {
-  tg.MainButton.setText(isEditing ? 'Обновить данные' : 'Создать категорию');
-  tg.MainButton.onClick(handleSave);
-  tg.MainButton.show();
-
   try {
     rootCategories.value = await categoryApi.getList();
     if (isEditing && formData.value.id) {
@@ -77,11 +68,6 @@ onMounted(async () => {
   } catch (e) {
     // игнорируем — родитель необязателен
   }
-});
-
-onUnmounted(() => {
-  tg.MainButton.hide();
-  tg.MainButton.offClick(handleSave);
 });
 </script>
 
@@ -151,6 +137,12 @@ onUnmounted(() => {
         :entity-id="formData.id"
       />
     </div>
+
+    <BottomActions
+      :primary-label="isEditing ? 'Обновить данные' : 'Создать категорию'"
+      :loading="isLoading"
+      @primary="handleSave"
+    />
   </div>
 </template>
 
