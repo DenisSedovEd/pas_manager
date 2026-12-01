@@ -1,7 +1,7 @@
 <script setup>
-import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
+import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue'
 import {initTelegramClipboard} from "./utils/clipboard"
-import {useTelegram} from './composables/useTelegram'
+import {useTelegram, useVisualViewport} from './composables/useTelegram'
 import { accountApi, pickDefaultResource, resourceApi, setSessionExpiredHandler } from './api.js'
 import { authApi } from './auth.js'
 import { tgPlatform as platform } from './platform.js'
@@ -14,6 +14,7 @@ const CategoryEditor = defineAsyncComponent(() => import('./components/CategoryE
 const Settings = defineAsyncComponent(() => import('./components/Settings.vue'))
 
 const {tg, bio, initApp, initData} = useTelegram()
+useVisualViewport()
 const resources = ref([])
 const defaultResourceId = ref(null)
 const suggestions = ref({login: [], email: [], phone: [], label: []})
@@ -21,6 +22,10 @@ const suggestions = ref({login: [], email: [], phone: [], label: []})
 const screenStack = ref([{name: 'menu'}])
 const currentScreen = computed(() => screenStack.value[screenStack.value.length - 1].name)
 const currentProps = computed(() => screenStack.value[screenStack.value.length - 1].props || {})
+const screenScroller = ref(null)
+watch(currentScreen, () => {
+  if (screenScroller.value) screenScroller.value.scrollTop = 0
+}, { flush: 'post' })
 
 const loadResources = async () => {
   resources.value = await resourceApi.getList()
@@ -40,8 +45,6 @@ const onResourcesUpdated = (updated) => {
 const pushScreen = (name, props = {}) => {
   screenStack.value.push({name, props})
   tg?.BackButton?.show()
-  const container = document.querySelector('.app-container')
-  if (container) container.scrollTo(0, 0)
 }
 
 const popScreen = () => {
@@ -217,19 +220,9 @@ onMounted(async () => {
   }
 
   initApp()
-
-  // Telegram Mini App ready
-  if (tg) {
-    tg.ready()
-    tg.expand()
-  }
   initTelegramClipboard()
   tg?.BackButton?.onClick(popScreen)
 
-  const safeTop = tg?.safeAreaInset?.top || 0
-  const finalPadding = safeTop > 0 ? safeTop + 20 : 20
-
-  document.documentElement.style.setProperty('--safe-area-top', `${finalPadding}px`)
   if (tg?.setHeaderColor) tg.setHeaderColor('bg_color')
   if (tg?.setBackgroundColor) tg.setBackgroundColor('bg_color')
 
@@ -295,7 +288,7 @@ onMounted(async () => {
     </div>
   </div>
 
-  <div v-else class="app-container">
+  <div v-else ref="screenScroller" class="app-container">
     <div class="content-wrapper">
       <CategoryList
           v-if="currentScreen === 'menu'"
@@ -390,13 +383,11 @@ input:focus, textarea:focus {
 }
 
 .app-container {
-  padding-top: var(--safe-area-top, 24px) !important;
-  height: 100vh;
+  height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
+  scroll-padding: 12px 0;
   -webkit-overflow-scrolling: touch;
-  display: flex;
-  flex-direction: column;
 }
 
 .content-wrapper {
@@ -405,14 +396,15 @@ input:focus, textarea:focus {
 }
 
 .lock-screen {
-  height: 100vh;
+  height: 100%;
+  overflow: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
   background: var(--tg-theme-bg-color);
 }
 
 .lock-card {
+  box-sizing: border-box;
+  margin: auto;
   width: 100%;
   max-width: 320px;
   text-align: center;
@@ -434,6 +426,7 @@ input:focus, textarea:focus {
 
 .lock-input {
   flex: 1;
+  min-width: 0;
   background: var(--tg-theme-secondary-bg-color);
   border: 1px solid rgba(128, 128, 128, 0.2);
   padding: 14px;
@@ -444,7 +437,7 @@ input:focus, textarea:focus {
 }
 
 .unlock-btn {
-  width: 52px;
+  flex: 0 0 52px;
   background: var(--tg-theme-button-color);
   color: var(--tg-theme-button-text-color);
   border: none;
@@ -462,6 +455,21 @@ input:focus, textarea:focus {
   width: 100%;
   font-weight: 600;
   cursor: pointer;
+}
+
+#app .pas-dialog-backdrop {
+  box-sizing: border-box;
+  bottom: auto;
+  height: var(--pas-viewport-height);
+  padding: calc(var(--pas-safe-top) + 1rem) calc(var(--pas-safe-right) + 1rem)
+    calc(var(--pas-safe-bottom) + 1rem) calc(var(--pas-safe-left) + 1rem);
+}
+
+#app .pas-dialog-card {
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 /* ─── Shared utilities ─── */

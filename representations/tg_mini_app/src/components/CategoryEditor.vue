@@ -172,7 +172,6 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   margin-bottom: 24px;
-  position: relative;
 }
 
 .icon-wrapper {
@@ -220,15 +219,14 @@ onUnmounted(() => {
 }
 
 .picker-container {
-  position: absolute;
-  top: 90px;
-  z-index: 1000;
   width: 100%;
+  margin-top: 8px;
   display: flex;
   justify-content: center;
 }
 
 :deep(.v3-emoji-picker) {
+  max-width: 100%;
   background: var(--tg-theme-secondary-bg-color) !important;
   border: 1px solid rgba(128, 128, 128, 0.2) !important;
   border-radius: 12px !important;

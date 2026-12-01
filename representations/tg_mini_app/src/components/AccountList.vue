@@ -340,6 +340,7 @@ const selectAccount = (account, subCategory = null) => {
   emit('select-account', account, subCategory);
 };
 
+let isUnmounted = false;
 onMounted(async () => {
   try {
     await fetchAccounts();
@@ -348,11 +349,12 @@ onMounted(async () => {
     error.value = 'Не удалось загрузить данные';
   } finally {
     isLoading.value = false;
-    exitEditMode(); // устанавливает начальное состояние кнопок
+    if (!isUnmounted) exitEditMode();
   }
 });
 
 onUnmounted(() => {
+  isUnmounted = true;
   tg.MainButton.hide();
   tg.MainButton.offClick(onAddClick);
   tg.MainButton.offClick(onDoneClick);
@@ -576,7 +578,7 @@ onUnmounted(() => {
 <style scoped>
 .accounts-container {
   width: 100%;
-  padding: 16px 16px 50px;
+  padding: 16px;
   box-sizing: border-box;
 }
 
@@ -622,7 +624,8 @@ onUnmounted(() => {
   font-weight: 600;
   font-size: 15px;
   color: var(--tg-theme-text-color);
-  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .login-text {
@@ -830,11 +833,13 @@ onUnmounted(() => {
   font-size: 15px;
   color: var(--tg-theme-text-color);
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .description {
   font-size: 11px;
   color: var(--tg-theme-hint-color);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 </style>

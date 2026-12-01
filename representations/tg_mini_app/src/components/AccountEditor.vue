@@ -1,5 +1,5 @@
 <script setup>
-import {ref, computed, onMounted, onUnmounted} from 'vue';
+import {ref, computed, watch, onMounted, onUnmounted} from 'vue';
 import {useTelegram} from '../composables/useTelegram';
 import { accountApi, categoryApi, iconDisplayLabel } from '../api.js'
 import ResourceEditor from './ResourceEditor.vue';
@@ -92,13 +92,6 @@ const categoryLabel = (category) => {
 };
 
 onMounted(async () => {
-  try {
-    const response = await categoryApi.getAll();
-    categories.value = (response.data || response).map(c => ({ ...c, id: String(c.id) }));
-  } catch (e) {
-    platform.alert('Ошибка загрузки категорий');
-  }
-
   tg.MainButton.setText(isEditing.value ? 'Обновить данные' : 'Сохранить аккаунт');
   tg.MainButton.onClick(handleSave);
   tg.MainButton.show();
@@ -115,6 +108,24 @@ onMounted(async () => {
   }
   document.addEventListener('touchstart', handleOutsideTouch)
   document.addEventListener('mousedown', handleOutsideTouch)
+
+  try {
+    const response = await categoryApi.getAll();
+    categories.value = (response.data || response).map(c => ({ ...c, id: String(c.id) }));
+  } catch (e) {
+    platform.alert('Ошибка загрузки категорий');
+  }
+});
+
+const hasOpenDialog = computed(() => showResourceModal.value || showCategoryWarning.value);
+watch(hasOpenDialog, (open) => {
+  if (open) {
+    tg.MainButton.hide();
+    if (isEditing.value) tg.SecondaryButton?.hide();
+  } else {
+    tg.MainButton.show();
+    if (isEditing.value) tg.SecondaryButton?.show();
+  }
 });
 
 onUnmounted(() => {
@@ -139,6 +150,7 @@ const cancelWithoutSave = () => {
 };
 
 const handleSave = async () => {
+  if (hasOpenDialog.value || isLoading.value) return;
   if (!formData.value.login.trim() || !formData.value.password.trim()) {
     platform.alert('Логин и пароль обязательны');
     return;
@@ -189,6 +201,7 @@ const executeSave = async () => {
 };
 
 const handleDelete = async () => {
+  if (hasOpenDialog.value || isLoading.value) return;
   const confirmed = await platform.confirm(
     'Удалить аккаунт? Вы потеряете доступ к сохраненным данным.'
   );
@@ -231,8 +244,8 @@ const handleGeneratePassword = () => {
         <div v-if="activeSuggestion === 'login' && filteredSuggestions('login').length" class="suggestions-list">
           <div v-for="s in filteredSuggestions('login')" :key="s"
                class="suggestion-item"
-               @mousedown.prevent="selectSuggestion('login', s)"
-               @touchend.prevent="selectSuggestion('login', s)">{{ s }}
+               @mousedown.prevent
+               @click="selectSuggestion('login', s)">{{ s }}
           </div>
         </div>
       </div>
@@ -291,8 +304,8 @@ const handleGeneratePassword = () => {
         <div v-if="activeSuggestion === 'label' && filteredSuggestions('label').length" class="suggestions-list">
           <div v-for="s in filteredSuggestions('label')" :key="s"
                class="suggestion-item"
-               @mousedown.prevent="selectSuggestion('label', s)"
-               @touchend.prevent="selectSuggestion('label', s)">{{ s }}
+               @mousedown.prevent
+               @click="selectSuggestion('label', s)">{{ s }}
           </div>
         </div>
       </div>
@@ -306,8 +319,8 @@ const handleGeneratePassword = () => {
         <div v-if="activeSuggestion === 'email' && filteredSuggestions('email').length" class="suggestions-list">
           <div v-for="s in filteredSuggestions('email')" :key="s"
                class="suggestion-item"
-               @mousedown.prevent="selectSuggestion('email', s)"
-               @touchend.prevent="selectSuggestion('email', s)">{{ s }}
+               @mousedown.prevent
+               @click="selectSuggestion('email', s)">{{ s }}
           </div>
         </div>
       </div>
@@ -321,8 +334,8 @@ const handleGeneratePassword = () => {
         <div v-if="activeSuggestion === 'phone' && filteredSuggestions('phone').length" class="suggestions-list">
           <div v-for="s in filteredSuggestions('phone')" :key="s"
                class="suggestion-item"
-               @mousedown.prevent="selectSuggestion('phone', s)"
-               @touchend.prevent="selectSuggestion('phone', s)">{{ s }}
+               @mousedown.prevent
+               @click="selectSuggestion('phone', s)">{{ s }}
           </div>
         </div>
       </div>
@@ -488,21 +501,13 @@ const handleGeneratePassword = () => {
   font-weight: 500;
 }
 
-.autocomplete-group {
-  position: relative;
-}
-
 .suggestions-list {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
   background: var(--tg-theme-secondary-bg-color);
   border: 1px solid rgba(128, 128, 128, 0.2);
   border-radius: 12px;
   margin-top: 4px;
-  z-index: 100;
-  overflow: hidden;
+  max-height: 160px;
+  overflow: auto;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
@@ -511,6 +516,7 @@ const handleGeneratePassword = () => {
   font-size: 15px;
   color: var(--tg-theme-text-color);
   cursor: pointer;
+  overflow-wrap: anywhere;
   border-bottom: 1px solid rgba(128, 128, 128, 0.1);
 }
 

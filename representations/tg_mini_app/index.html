@@ -2,17 +2,34 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Safe Manager</title>
 
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
     <style>
+      :root {
+        --pas-browser-height: 100vh;
+        /* Telegram обновляет эти переменные при изменении viewport и safe area. */
+        --pas-viewport-height: min(
+          var(--tg-viewport-stable-height, var(--pas-browser-height)),
+          var(--pas-visual-height, var(--pas-browser-height)),
+          var(--pas-browser-height)
+        );
+        --pas-safe-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+        --pas-safe-right: calc(var(--tg-safe-area-inset-right, env(safe-area-inset-right, 0px)) + var(--tg-content-safe-area-inset-right, 0px));
+        --pas-safe-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+        --pas-safe-left: calc(var(--tg-safe-area-inset-left, env(safe-area-inset-left, 0px)) + var(--tg-content-safe-area-inset-left, 0px));
+      }
+
+      @supports (height: 100dvh) {
+        :root { --pas-browser-height: 100dvh; }
+      }
+
       html, body {
         margin: 0;
         padding: 0;
-        height: 100vh;
-        width: 100vw;
+        height: 100%;
         overflow: hidden;
         background-color: var(--tg-theme-bg-color, #ffffff);
         color: var(--tg-theme-text-color, #000000);
@@ -22,7 +39,11 @@
         -webkit-touch-callout: none;
         touch-action: manipulation;
       }
-      #app { height: 100%; }
+      #app {
+        box-sizing: border-box;
+        height: var(--pas-viewport-height);
+        padding: var(--pas-safe-top) var(--pas-safe-right) var(--pas-safe-bottom) var(--pas-safe-left);
+      }
     </style>
   </head>
   <body>

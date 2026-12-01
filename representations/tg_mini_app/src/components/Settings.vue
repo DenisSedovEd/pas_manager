@@ -1,5 +1,5 @@
 <script setup>
-import {ref, computed, onMounted, onUnmounted} from 'vue';
+import {ref, computed, watch, onMounted, onUnmounted} from 'vue';
 import {useTelegram} from '../composables/useTelegram';
 import { customIconApi, customIconFileUrl, ICON_MAX_BYTES, isCustomIcon, resourceApi } from '../api.js'
 
@@ -18,6 +18,10 @@ const platform = usePlatform()
 
 const localResources = ref([]);
 const editing = ref(null);
+const editForm = ref(null);
+watch(editing, (resource) => {
+  if (resource) editForm.value?.scrollIntoView({block: 'start'});
+}, {flush: 'post'});
 const isLoading = ref(false);
 const showPicker = ref(false);
 const pickerTab = ref('emoji');
@@ -227,7 +231,7 @@ onUnmounted(() => {
       </div>
     </template>
 
-    <div v-else class="form">
+    <div v-else ref="editForm" class="form">
       <div class="icon-section">
         <div class="icon-wrapper" @click="showPicker = !showPicker">
           <div class="icon-preview">
@@ -379,12 +383,14 @@ onUnmounted(() => {
 
 .item-name {
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .item-sub {
   font-size: 0.8rem;
   color: var(--tg-theme-hint-color);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
 .chevron {
@@ -452,6 +458,10 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.picker-container :deep(.v3-emoji-picker) {
+  max-width: 100%;
 }
 
 .picker-tabs {

@@ -93,6 +93,10 @@ const handleSave = async () => {
 .modal-backdrop {
   position: fixed;
   inset: 0;
+  bottom: auto;
+  box-sizing: border-box;
+  height: var(--pas-viewport-height);
+  padding: var(--pas-safe-top) var(--pas-safe-right) var(--pas-safe-bottom) var(--pas-safe-left);
   background: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: flex-end;
@@ -105,7 +109,10 @@ const handleSave = async () => {
   border-radius: 20px 20px 0 0;
   width: 100%;
   max-width: 500px;
-  padding: 8px 16px 32px;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px 16px;
   box-sizing: border-box;
 }
 
@@ -174,7 +181,9 @@ const handleSave = async () => {
 
 .modal-footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+  margin-top: 16px;
 }
 
 .btn-cancel {

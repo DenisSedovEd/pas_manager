@@ -36,6 +36,7 @@ const isLoading = ref(true);
 const showPassword = ref(false);
 const copyStatus = ref({});
 
+let isUnmounted = false;
 onMounted(async () => {
   try {
     fullAccount.value = await accountApi.getDetail(props.account.id);
@@ -46,12 +47,14 @@ onMounted(async () => {
     isLoading.value = false;
   }
 
+  if (isUnmounted || !fullAccount.value) return;
   tg.MainButton.setText('Изменить данные');
   tg.MainButton.onClick(onEditClick);
   tg.MainButton.show();
 });
 
 onUnmounted(() => {
+  isUnmounted = true;
   tg.MainButton.hide();
   tg.MainButton.offClick(onEditClick);
 });

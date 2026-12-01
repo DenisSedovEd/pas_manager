@@ -280,6 +280,10 @@ onMounted(async () => {
   color: var(--tg-theme-text-color);
   cursor: pointer;
 }
+.catalog-item > :first-child,
+.field-label {
+  overflow-wrap: anywhere;
+}
 .badges { display: flex; gap: 6px; }
 .badge, .secret-tag {
   font-size: 11px;
@@ -366,5 +370,8 @@ onMounted(async () => {
   display: flex;
   gap: 8px;
 }
-.password-row .field-input { flex: 1; }
+.password-row .field-input {
+  flex: 1;
+  min-width: 0;
+}
 </style>

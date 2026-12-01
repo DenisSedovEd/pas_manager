@@ -225,6 +225,7 @@ const selectSearchResult = (result) => {
   });
 };
 
+let isUnmounted = false;
 onMounted(async () => {
   try {
     await fetchCategories();
@@ -232,11 +233,12 @@ onMounted(async () => {
     error.value = 'Не удалось загрузить данные';
   } finally {
     isLoading.value = false;
-    exitEditMode();
+    if (!isUnmounted && !searchMode.value) exitEditMode();
   }
 });
 
 onUnmounted(() => {
+  isUnmounted = true;
   tg.MainButton.hide();
   tg.MainButton.offClick(onAddClick);
   tg.MainButton.offClick(onDoneClick);
@@ -382,7 +384,7 @@ onUnmounted(() => {
 <style scoped>
 .categories-container {
   width: 100%;
-  padding: 16px 16px 50px;
+  padding: 16px;
   box-sizing: border-box;
 }
 
@@ -413,11 +415,12 @@ onUnmounted(() => {
 
 .search-input {
   flex: 1;
+  min-width: 0;
   background: none;
   border: none;
   outline: none;
   padding: 12px 0;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--tg-theme-text-color);
 }
 
